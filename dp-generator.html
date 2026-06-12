@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Your Confirmed DP — AI For UI/UX Designers</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f7; --ink: #1d1d1f;
+    --muted: #6e6e73; --subtle: #d2d2d7;
+    --accent: #e8251a; --radius: 18px;
+  }
+  body { font-family: "Poppins", sans-serif; background: var(--bg2); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  .page { max-width: 480px; margin: 0 auto; padding: 40px 20px 60px; display: flex; flex-direction: column; gap: 16px; }
+
+  .top-label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .top-label .pulse { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: blink 1.8s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+
+  .hero-title { font-size: clamp(28px, 6vw, 38px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
+  .hero-title .red { color: var(--accent); }
+  .hero-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .card { background: #fff; border-radius: var(--radius); border: 1px solid var(--subtle); padding: 24px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+  .form-input {
+    width: 100%; padding: 13px 16px; border: 1px solid var(--subtle);
+    border-radius: 12px; font-family: "Poppins", sans-serif; font-size: 14px;
+    font-weight: 500; color: var(--ink); background: var(--bg2);
+    outline: none; transition: border-color .2s;
+  }
+  .form-input:focus { border-color: var(--ink); background: #fff; }
+
+  .upload-area {
+    width: 100%; padding: 24px 16px; border: 2px dashed var(--subtle);
+    border-radius: 12px; text-align: center; cursor: pointer;
+    transition: border-color .2s, background .2s; background: var(--bg2);
+  }
+  .upload-area:hover { border-color: var(--ink); background: #f0f0f0; }
+  .upload-area.has-file { border-color: var(--accent); border-style: solid; background: #fff5f5; }
+  .upload-icon { font-size: 28px; margin-bottom: 6px; }
+  .upload-text { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .upload-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  #fileInput { display: none; }
+
+  .preview-thumb {
+    width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--accent); margin: 0 auto 8px; display: block;
+  }
+
+  .gen-btn {
+    width: 100%; background: var(--ink); color: #fff; border: none;
+    border-radius: 14px; padding: 17px; font-family: "Poppins", sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: .02em;
+    transition: background .2s, transform .15s; position: relative; overflow: hidden;
+  }
+  .gen-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,rgba(255,255,255,.06) 0%,transparent 60%); pointer-events:none; }
+  .gen-btn:hover { background: #333; }
+  .gen-btn:active { transform: scale(.97); }
+  .gen-btn:disabled { background: var(--subtle); cursor: not-allowed; }
+
+  /* PREVIEW SECTION */
+  .preview-section { display: none; flex-direction: column; gap: 12px; }
+  .preview-section.show { display: flex; }
+
+  .canvas-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--subtle); background: #000; }
+  canvas { display: block; width: 100%; height: auto; }
+
+  .dl-btn {
+    width: 100%; background: var(--accent); color: #fff; border: none;
+    border-radius: 14px; padding: 17px; font-family: "Poppins", sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: .02em;
+    transition: background .2s, transform .15s, box-shadow .25s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .dl-btn:hover { background: #c92016; box-shadow: 0 8px 28px rgba(232,37,26,0.3); transform: translateY(-1px); }
+  .dl-btn:active { transform: scale(.97); }
+  .dl-btn svg { width: 18px; height: 18px; fill: #fff; }
+
+  .share-note { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .share-note strong { color: var(--ink); }
+
+  .reset-btn { width: 100%; background: transparent; border: 1px solid var(--subtle); border-radius: 12px; padding: 13px; font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: border-color .2s, color .2s; }
+  .reset-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .sec-title { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top-label"><span class="pulse"></span>Confirmed Student</div>
+
+  <div>
+    <div class="hero-title">Get Your<br><span class="red">Confirmed</span> DP</div>
+    <div class="hero-sub" style="margin-top:8px">Upload your photo, enter your name — download your official student card and share it!</div>
+  </div>
+
+  <!-- FORM -->
+  <div class="card" id="formSection">
+    <div class="sec-title">Your details</div>
+
+    <div class="form-group">
+      <label class="form-label">Your Full Name</label>
+      <input type="text" class="form-input" id="nameInput" placeholder="e.g. Oladeji Afolabi" maxlength="40" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Your Photo</label>
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+        <div id="uploadContent">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Tap to upload your photo</div>
+          <div class="upload-hint">JPG or PNG — your face should be clear</div>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" />
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generateDP()" disabled>
+      Generate My Confirmed DP
+    </button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="preview-section" id="previewSection">
+    <div class="canvas-wrap">
+      <canvas id="dpCanvas" width="1000" height="1000"></canvas>
+    </div>
+    <button class="dl-btn" onclick="downloadDP()">
+      <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      Download & Share
+    </button>
+    <div class="share-note">Share on your WhatsApp status, Twitter, Instagram — and tag <strong>@0xvittorio</strong> 🔥</div>
+    <button class="reset-btn" onclick="resetForm()">Make Another DP</button>
+  </div>
+
+</div>
+
+<script>
+  let userImage = null;
+
+  document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      userImage = ev.target.result;
+      const area = document.getElementById('uploadArea');
+      area.classList.add('has-file');
+      area.innerHTML = '<img class="preview-thumb" src="' + userImage + '" alt="preview"><div class="upload-text" style="color:#e8251a">Photo ready!</div><div class="upload-hint">Tap to change</div>';
+      checkReady();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('nameInput').addEventListener('input', checkReady);
+
+  function checkReady() {
+    const name = document.getElementById('nameInput').value.trim();
+    document.getElementById('genBtn').disabled = !(name && userImage);
+  }
+
+  function generateDP() {
+    const name = document.getElementById('nameInput').value.trim();
+    if (!name || !userImage) return;
+
+    const canvas = document.getElementById('dpCanvas');
+    const ctx = canvas.getContext('2d');
+    const size = 1000;
+    canvas.width = size; canvas.height = size;
+
+    const img = new Image();
+    img.onload = function() {
+      ctx.clearRect(0, 0, size, size);
+
+      /* ── BG ── */
+      ctx.fillStyle = '#0d0d0d';
+      ctx.fillRect(0, 0, size, size);
+
+      /* ── RED top bar ── */
+      ctx.fillStyle = '#e8251a';
+      ctx.fillRect(0, 0, size, 12);
+
+      /* ── Subtle grid lines ── */
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < size; i += 60) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+      }
+
+      /* ── PHOTO circle ── */
+      const cx = size / 2, cy = 370, r = 200;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      const aspect = img.width / img.height;
+      let sw, sh, sx, sy;
+      if (aspect > 1) { sh = img.height; sw = sh; sx = (img.width - sw) / 2; sy = 0; }
+      else { sw = img.width; sh = sw; sx = 0; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+
+      /* ── Photo border ── */
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+      ctx.strokeStyle = '#e8251a';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      /* ── White ring ── */
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      /* ── CONFIRMED badge ── */
+      const badgeY = cy + r + 40;
+      const badgeW = 260, badgeH = 44, badgeX = cx - badgeW / 2;
+      ctx.fillStyle = '#e8251a';
+      roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 22);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 16px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.letterSpacing = '0.12em';
+      ctx.fillText('✓  CONFIRMED STUDENT', cx, badgeY + 29);
+      ctx.letterSpacing = '0';
+
+      /* ── NAME ── */
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 52px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      const displayName = name.length > 22 ? name.substring(0, 22) + '…' : name;
+      ctx.fillText(displayName, cx, badgeY + 110);
+
+      /* ── Course title ── */
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.font = '500 22px Poppins, sans-serif';
+      ctx.fillText('AI For UI/UX Designers', cx, badgeY + 152);
+
+      /* ── Divider ── */
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 160, badgeY + 180);
+      ctx.lineTo(cx + 160, badgeY + 180);
+      ctx.stroke();
+
+      /* ── By line ── */
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '500 18px Poppins, sans-serif';
+      ctx.fillText('by @0xvittorio', cx, badgeY + 214);
+
+      /* ── Top label ── */
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.font = '600 15px Poppins, sans-serif';
+      ctx.letterSpacing = '0.14em';
+      ctx.fillText('3-HOUR AI CRASH COURSE', cx, 80);
+      ctx.letterSpacing = '0';
+
+      /* ── Bottom red bar ── */
+      ctx.fillStyle = '#e8251a';
+      ctx.fillRect(0, size - 12, size, 12);
+
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('previewSection').classList.add('show');
+    };
+    img.src = userImage;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function downloadDP() {
+    const canvas = document.getElementById('dpCanvas');
+    const link = document.createElement('a');
+    link.download = 'vittorio-course-dp.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function resetForm() {
+    userImage = null;
+    document.getElementById('nameInput').value = '';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('uploadArea').classList.remove('has-file');
+    document.getElementById('uploadArea').innerHTML = '<div id="uploadContent"><div class="upload-icon">📷</div><div class="upload-text">Tap to upload your photo</div><div class="upload-hint">JPG or PNG — your face should be clear</div></div>';
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('formSection').style.display = 'block';
+    document.getElementById('previewSection').classList.remove('show');
+  }
+</script>
+</body>
+</html>
