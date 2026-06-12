@@ -119,22 +119,6 @@
     document.getElementById('genBtn').disabled = !(name && userImage);
   }
 
-  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-    const words = text.split(' ');
-    let line = '';
-    let lines = [];
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + ' ';
-      if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-        lines.push(line.trim());
-        line = words[n] + ' ';
-      } else { line = testLine; }
-    }
-    lines.push(line.trim());
-    lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
-    return lines.length;
-  }
-
   function generateDP() {
     const name = document.getElementById('nameInput').value.trim();
     if (!name || !userImage) return;
@@ -154,33 +138,22 @@
 
       /* ── TOP RED BAND ── */
       ctx.fillStyle = '#e8251a';
-      ctx.fillRect(0, 0, S, 140);
+      ctx.fillRect(0, 0, S, 130);
 
-      /* ── TOP BAND TEXT ── */
+      /* top band text */
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 22px Poppins, sans-serif';
+      ctx.font = '900 20px Poppins, sans-serif';
       ctx.textAlign = 'left';
       ctx.letterSpacing = '0.18em';
-      ctx.fillText('AI FOR UI/UX DESIGNERS', 60, 72);
+      ctx.fillText('AI FOR UI/UX DESIGNERS', 56, 66);
       ctx.letterSpacing = '0';
-      ctx.font = '600 18px Poppins, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fillText('3-HOUR CRASH COURSE · @0XVITTORIO', 60, 108);
+      ctx.font = '600 16px Poppins, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.fillText('3-HOUR CRASH COURSE  ·  @0XVITTORIO', 56, 100);
 
-      /* ── PHOTO CIRCLE (left-aligned) ── */
-      const photoX = S / 2, photoY = 430, photoR = 210;
+      /* ── PHOTO CIRCLE ── */
+      const photoX = S / 2, photoY = 420, photoR = 210;
 
-      /* shadow ring */
-      ctx.save();
-      ctx.shadowColor = 'rgba(232,37,26,0.18)';
-      ctx.shadowBlur = 40;
-      ctx.beginPath();
-      ctx.arc(photoX, photoY, photoR + 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#e8251a';
-      ctx.fill();
-      ctx.restore();
-
-      /* clip photo */
       ctx.save();
       ctx.beginPath();
       ctx.arc(photoX, photoY, photoR, 0, Math.PI * 2);
@@ -192,64 +165,53 @@
       ctx.drawImage(img, sx, sy, sw, sh, photoX - photoR, photoY - photoR, photoR * 2, photoR * 2);
       ctx.restore();
 
-      /* thick red border */
+      /* red border */
       ctx.beginPath();
       ctx.arc(photoX, photoY, photoR + 10, 0, Math.PI * 2);
       ctx.strokeStyle = '#e8251a';
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      /* thin black border outside */
+      /* black outer ring */
       ctx.beginPath();
       ctx.arc(photoX, photoY, photoR + 18, 0, Math.PI * 2);
       ctx.strokeStyle = '#1d1d1f';
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      /* ── CONFIRMED PILL ── */
-      const pillW = 320, pillH = 52, pillX = (S - pillW) / 2, pillY = photoY + photoR + 36;
+      /* ── CONFIRMED PILL — BIG ── */
+      const pillW = 460, pillH = 76, pillX = (S - pillW) / 2, pillY = photoY + photoR + 44;
       ctx.fillStyle = '#e8251a';
-      roundRect(ctx, pillX, pillY, pillW, pillH, 26);
+      roundRect(ctx, pillX, pillY, pillW, pillH, 38);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 17px Poppins, sans-serif';
+      ctx.font = '900 28px Poppins, sans-serif';
       ctx.textAlign = 'center';
       ctx.letterSpacing = '0.1em';
-      ctx.fillText('✓  CONFIRMED STUDENT', S / 2, pillY + 35);
+      ctx.fillText('✓  CONFIRMED STUDENT', S / 2, pillY + 51);
       ctx.letterSpacing = '0';
 
-      /* ── NAME ── */
+      /* ── NAME — MASSIVE ── */
       ctx.fillStyle = '#1d1d1f';
       ctx.textAlign = 'center';
-      const nameFontSize = name.length > 18 ? 72 : 86;
+      const nameFontSize = name.length > 16 ? 74 : name.length > 12 ? 86 : 96;
       ctx.font = '900 ' + nameFontSize + 'px Poppins, sans-serif';
-      ctx.fillText(name.toUpperCase(), S / 2, pillY + pillH + 90);
+      ctx.fillText(name.toUpperCase(), S / 2, pillY + pillH + 100);
 
-      /* ── RED underline ── */
-      const nameMetrics = ctx.measureText(name.toUpperCase());
-      const lineW = Math.min(nameMetrics.width + 40, S - 120);
+      /* red underline under name */
+      const nm = ctx.measureText(name.toUpperCase());
+      const lineW = Math.min(nm.width + 60, S - 100);
       ctx.fillStyle = '#e8251a';
-      ctx.fillRect((S - lineW) / 2, pillY + pillH + 106, lineW, 8);
+      ctx.fillRect((S - lineW) / 2, pillY + pillH + 116, lineW, 10);
 
       /* ── BOTTOM BLACK BAND ── */
       ctx.fillStyle = '#1d1d1f';
-      ctx.fillRect(0, S - 110, S, 110);
+      ctx.fillRect(0, S - 100, S, 100);
 
       /* bottom band text */
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 20px Poppins, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('vittorio-course.vercel.app', S / 2, S - 60);
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '500 15px Poppins, sans-serif';
-      ctx.fillText('Join the next cohort · Link in bio', S / 2, S - 32);
-
-      /* ── corner accent dots ── */
-      [[60,170],[S-60,170]].forEach(([x,y]) => {
-        ctx.beginPath();
-        ctx.arc(x, y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(232,37,26,0.25)';
-        ctx.fill();
-      });
+      ctx.font = '500 16px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Join the next cohort · Link in bio', S / 2, S - 30);
 
       document.getElementById('formSection').style.display = 'none';
       document.getElementById('previewSection').classList.add('show');
